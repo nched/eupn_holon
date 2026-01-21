@@ -5,3 +5,4 @@ entity.eupn_holon_record.collection:
     _title: 'Holon records'
   requirements:
     _permission: 'view eupn_holon_record'
+

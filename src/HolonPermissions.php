@@ -43,6 +43,15 @@ class HolonPermissions {
         "delete any {$type_id} holon" => [
           'title' => t('Delete any %label holon records', ['%label' => $label]),
         ],
+        "view {$type_id} holon revisions" => [
+          'title' => t('View %label holon record revisions', ['%label' => $label]),
+        ],
+        "revert {$type_id} holon revisions" => [
+          'title' => t('Revert %label holon record revisions', ['%label' => $label]),
+        ],
+        "delete {$type_id} holon revisions" => [
+          'title' => t('Delete %label holon record revisions', ['%label' => $label]),
+        ],
       ];
     }
 

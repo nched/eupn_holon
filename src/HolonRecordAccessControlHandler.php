@@ -15,19 +15,25 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
   protected function checkAccess(EntityInterface $entity, $operation, AccountInterface $account) {
     $bundle = $entity->bundle();
 
-    // Is the current user the subject of this holon?
     $subject = $entity->get('field_subject')->entity;
     $is_subject = $subject && $subject->id() === $account->id();
 
     switch ($operation) {
 
       case 'view':
+        // IMPORTANT:
+        // Allow view if the user is allowed to view revisions.
+        if ($this->checkRevisionAccess($entity, $account, 'view')->isAllowed()) {
+          return AccessResult::allowed();
+        }
+
         if ($is_subject) {
           return AccessResult::allowedIfHasPermission(
             $account,
             "view own {$bundle} holon"
           );
         }
+
         return AccessResult::allowedIfHasPermission(
           $account,
           "view any {$bundle} holon"
@@ -40,6 +46,7 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
             "edit own {$bundle} holon"
           );
         }
+
         return AccessResult::allowedIfHasPermission(
           $account,
           "edit any {$bundle} holon"
@@ -52,6 +59,7 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
             "delete own {$bundle} holon"
           );
         }
+
         return AccessResult::allowedIfHasPermission(
           $account,
           "delete any {$bundle} holon"
@@ -73,6 +81,37 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
     }
 
     return AccessResult::neutral();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function checkRevisionAccess(EntityInterface $entity, AccountInterface $account, $operation = 'view') {
+    $bundle = $entity->bundle();
+
+    switch ($operation) {
+
+      case 'view':
+        return AccessResult::allowedIfHasPermission(
+          $account,
+          "view {$bundle} holon revisions"
+        );
+
+      case 'revert':
+      case 'update':
+        return AccessResult::allowedIfHasPermission(
+          $account,
+          "revert {$bundle} holon revisions"
+        );
+
+      case 'delete':
+        return AccessResult::allowedIfHasPermission(
+          $account,
+          "delete {$bundle} holon revisions"
+        );
+    }
+
+    return AccessResult::forbidden();
   }
 
 }

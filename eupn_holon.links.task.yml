@@ -3,3 +3,23 @@ eupn_holon.holon_type.edit:
   route_name: entity.eupn_holon_type.edit_form
   base_route: entity.eupn_holon_type.edit_form
   title: Edit
+
+eupn_holon_record.view:
+  route_name: entity.eupn_holon_record.canonical
+  title: View
+  base_route: entity.eupn_holon_record.canonical
+
+eupn_holon_record.edit:
+  route_name: entity.eupn_holon_record.edit_form
+  title: Edit
+  base_route: entity.eupn_holon_record.canonical
+
+eupn_holon_record.delete:
+  route_name: entity.eupn_holon_record.delete_form
+  title: Delete
+  base_route: entity.eupn_holon_record.canonical
+
+eupn_holon_record.revisions:
+  route_name: entity.eupn_holon_record.version_history
+  title: Revisions
+  base_route: entity.eupn_holon_record.canonical
