@@ -28,7 +28,6 @@ use Drupal\Core\Entity\ContentEntityBase;
  *     "revision" = "revision_id",
  *     "bundle" = "type",
  *     "uid" = "uid",
- *     "label" = "label",
  *     "owner" = "uid",
  *   },
  *   revision_metadata_keys = {
@@ -129,22 +128,6 @@ public function preSave(EntityStorageInterface $storage): void {
     
     $fields = parent::baseFieldDefinitions($entity_type);
 
-    $fields['label'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Label'))
-      ->setRequired(TRUE)
-      ->setRevisionable(TRUE)
-      ->setSetting('max_length', 255)
-      ->setDisplayOptions('form', [
-        'type' => 'string_textfield',
-        'weight' => -5,
-      ])
-      ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayOptions('view', [
-        'label' => 'hidden',
-        'type' => 'string',
-        'weight' => -5,
-      ])
-      ->setDisplayConfigurable('view', TRUE);
 
     $fields['uid'] = BaseFieldDefinition::create('entity_reference')
       ->setRevisionable(TRUE)
