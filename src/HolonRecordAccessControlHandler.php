@@ -15,6 +15,7 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
   protected function checkAccess(EntityInterface $entity, $operation, AccountInterface $account) {
     $bundle = $entity->bundle();
 
+    // Holon subject (NOT entity owner).
     $subject = $entity->get('field_subject')->entity;
     $is_subject = $subject && $subject->id() === $account->id();
 
@@ -22,10 +23,9 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
 
       case 'view':
         // IMPORTANT:
-        // Allow view if the user is allowed to view revisions.
-        if ($this->checkRevisionAccess($entity, $account, 'view')->isAllowed()) {
-          return AccessResult::allowed();
-        }
+        // Revision pages require BOTH revision access AND view access.
+        // If revision access is allowed, view must be allowed too.
+      
 
         if ($is_subject) {
           return AccessResult::allowedIfHasPermission(
@@ -64,7 +64,39 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
           $account,
           "delete any {$bundle} holon"
         );
-    }
+        
+        /* ---------------- REVISION ACCESS ---------------- */
+
+        case 'view revision':
+        case 'view all revisions':
+          return AccessResult::allowedIfHasPermissions(
+            $account,
+            [
+              "view {$bundle} holon revision",
+              "view any {$bundle} holon",
+            ],
+            'AND'
+          );
+
+        case 'revert':
+          return AccessResult::allowedIfHasPermissions(
+            $account,
+            [
+              "revert {$bundle} holon revision",
+              "edit any {$bundle} holon",
+            ],
+            'AND'
+          );
+
+        case 'delete revision':
+          return AccessResult::allowedIfHasPermission(
+            $account,
+            "delete {$bundle} holon revision"
+          );
+      }
+
+
+
 
     return AccessResult::neutral();
   }
@@ -83,35 +115,6 @@ class HolonRecordAccessControlHandler extends EntityAccessControlHandler {
     return AccessResult::neutral();
   }
 
-  /**
-   * {@inheritdoc}
-   */
-  protected function checkRevisionAccess(EntityInterface $entity, AccountInterface $account, $operation = 'view') {
-    $bundle = $entity->bundle();
 
-    switch ($operation) {
-
-      case 'view':
-        return AccessResult::allowedIfHasPermission(
-          $account,
-          "view {$bundle} holon revisions"
-        );
-
-      case 'revert':
-      case 'update':
-        return AccessResult::allowedIfHasPermission(
-          $account,
-          "revert {$bundle} holon revisions"
-        );
-
-      case 'delete':
-        return AccessResult::allowedIfHasPermission(
-          $account,
-          "delete {$bundle} holon revisions"
-        );
-    }
-
-    return AccessResult::forbidden();
-  }
 
 }

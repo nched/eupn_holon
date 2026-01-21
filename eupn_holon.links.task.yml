@@ -18,8 +18,3 @@ eupn_holon_record.delete:
   route_name: entity.eupn_holon_record.delete_form
   title: Delete
   base_route: entity.eupn_holon_record.canonical
-
-eupn_holon_record.revisions:
-  route_name: entity.eupn_holon_record.version_history
-  title: Revisions
-  base_route: entity.eupn_holon_record.canonical

@@ -20,7 +20,7 @@ use Drupal\Core\Config\Entity\ConfigEntityBundleBase;
  *     "id",
  *     "label",
  *     "uuid",
-  *    "description"
+ *    "description"
  *   },
  *   handlers = {
  *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
@@ -52,6 +52,10 @@ class HolonType extends ConfigEntityBundleBase {
    *
    * @var string
    */
+  protected $id;
+
+  protected $label;
+
   protected $description = '';
 
   /**

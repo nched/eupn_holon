@@ -2,16 +2,14 @@
 
 namespace Drupal\eupn_holon\Entity;
 
-use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityChangedTrait;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
-use Drupal\Core\Entity\EntityChangedInterface;
-use Drupal\Core\Entity\EntityStorageInterface;
-
-use Drupal\Core\Entity\EntityChangedTrait;
 use Drupal\Core\Entity\RevisionableContentEntityBase;
+use Drupal\eupn_holon\HolonInterface;
 use Drupal\user\EntityOwnerTrait;
-
+use Drupal\Core\Entity\ContentEntityBase;
 
 /**
  * Defines a Holon Record entity.
@@ -31,7 +29,6 @@ use Drupal\user\EntityOwnerTrait;
  *     "bundle" = "type",
  *     "uid" = "uid",
  *     "label" = "label",
- *     "published" = "status",
  *     "owner" = "uid",
  *   },
  *   revision_metadata_keys = {
@@ -56,26 +53,43 @@ use Drupal\user\EntityOwnerTrait;
  *     },
  *     "route_provider" = {
  *       "html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider",
- *       "revision" = "Drupal\Core\Entity\Routing\RevisionHtmlRouteProvider::class",
+ *       "revision" = "Drupal\Core\Entity\Routing\RevisionHtmlRouteProvider",
  *     },
  *   },
  *   bundle_entity_type = "eupn_holon_type",
  *   field_ui_base_route = "entity.eupn_holon_type.edit_form",
  *   links = {
- *     "canonical" = "/admin/eupn_holon/{eupn_holon_record}",
- *     "add-page" = "/eupn_holon/add",
- *     "add-form" = "/eupn_holon/add/{eupn_holon_type}",
- *     "edit-form" = "/admin/eupn_holon/{eupn_holon_record}/edit",
- *     "delete-form" = "/admin/eupn_holon/{eupn_holon_record}/delete",
  *     "collection" = "/admin/content/eupn_holon",
- *     "revision" = "/admin/eupn_holon/{eupn_holon_record}/revisions/{eupn_holon_record_revision}/view",
- *     "revision-delete-form" = "/admin/eupn_holon/{eupn_holon_record}/revision/{eupn_holon_record_revision}/delete",
- *     "revision-revert-form" = "/admin/eupn_holon/{eupn_holon_record}/revision/{eupn_holon_record_revision}/revert",
- *     "version-history" = "/admin/eupn_holon/{eupn_holon_record}/revisions",
+ *     "add-form" = "/eupn_holon/add/{eupn_holon_type}",
+ *     "add-page" = "/eupn_holon/add",
+ *     "canonical" = "/eupn_holon/{eupn_holon_record}",
+ *     "edit-form" = "/eupn_holon/{eupn_holon_record}/edit",
+ *     "delete-form" = "/eupn_holon/{eupn_holon_record}/delete",
+ *     "delete-multiple-form" = "/admin/content/test/delete-multiple",
+ *     "revision" = "/eupn_holon/{eupn_holon_record}/revision/{eupn_holon_record_revision}/view",
+ *     "revision-delete-form" = "/eupn_holon/{eupn_holon_record}/revision/{eupn_holon_record_revision}/delete",
+ *     "revision-revert-form" = "/eupn_holon/{eupn_holon_record}/revision/{eupn_holon_record_revision}/revert",
+ *     "version-history" = "/eupn_holon/{eupn_holon_record}/revisions",
  *   }
  * )
  */
-class HolonRecord extends ContentEntityBase implements EntityChangedInterface {
+class HolonRecord extends RevisionableContentEntityBase implements HolonInterface {
+
+  use EntityChangedTrait;
+  use EntityOwnerTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+public function preSave(EntityStorageInterface $storage): void {
+  parent::preSave($storage);
+
+  // Only set owner if truly unset.
+  if ($this->getOwnerId() === NULL) {
+    $this->setOwnerId(\Drupal::currentUser()->id());
+  }
+}
+
 
   /**
    * {@inheritdoc}
@@ -107,116 +121,82 @@ class HolonRecord extends ContentEntityBase implements EntityChangedInterface {
     return $this->get('created')->value;
   }
 
-  /**
-   * Gets the user owner.
-   */
-  public static function getCurrentUserId() {
-    return [\Drupal::currentUser()->id()];
-  }
 
   /**
    * {@inheritdoc}
    */
-  public function getOwner() {
-    return $this->get('uid')->entity;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getOwnerId() {
-    return $this->get('uid')->target_id;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function setOwner(UserInterface $account) {
-    $this->set('uid', $account->id());
-    return $this;
-  }
-  /**
-   * {@inheritdoc}
-   */
-  public function setOwnerId($uid) {
-    $this->set('uid', $uid);
-    return $this;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function baseFieldDefinitions(EntityTypeInterface $entity_type) {
+  public static function baseFieldDefinitions(EntityTypeInterface $entity_type): array {
+    
     $fields = parent::baseFieldDefinitions($entity_type);
 
-  $fields['uid'] = BaseFieldDefinition::create('entity_reference')
-    ->setLabel(t('Created by'))
-    ->setDescription(t('The user who created the holon record.'))
-    ->setSetting('target_type', 'user')
-    ->setDefaultValueCallback('Drupal\eupn_holon\Entity\HolonRecord::getCurrentUserId')
-    ->setRevisionable(TRUE)
-    ->setDisplayConfigurable('view', TRUE)
-    ->setDisplayConfigurable('form', FALSE);
-
-  $fields['label'] = BaseFieldDefinition::create('string')
-    ->setLabel(t('Label'))
-    ->setRequired(TRUE)
-    ->setRevisionable(TRUE)
-    ->setSettings([
-      'max_length' => 255,
-      'text_processing' => 0,
-    ])
-    ->setDisplayConfigurable('form', TRUE)
-    ->setDisplayConfigurable('view', TRUE);
-
-  $fields['field_subject'] = BaseFieldDefinition::create('entity_reference')
-    ->setLabel(t('Subject'))
-    ->setDescription(t('Entity this holon record is about.'))
-    ->setSetting('target_type', 'user')
-    ->setRequired(TRUE)
-    ->setRevisionable(TRUE)
-    ->setDisplayConfigurable('form', TRUE)
-    ->setDisplayConfigurable('view', TRUE);
-
-
-    // Bundle field (critical for Field UI).
-    $fields['type'] = BaseFieldDefinition::create('entity_reference')
-      ->setLabel(t('Holon type'))
-      ->setDescription(t('The holon type.'))
-      ->setSetting('target_type', 'eupn_holon_type')
+    $fields['label'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Label'))
       ->setRequired(TRUE)
-      ->setReadOnly(TRUE);
+      ->setRevisionable(TRUE)
+      ->setSetting('max_length', 255)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => -5,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayOptions('view', [
+        'label' => 'hidden',
+        'type' => 'string',
+        'weight' => -5,
+      ])
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['uid'] = BaseFieldDefinition::create('entity_reference')
+      ->setRevisionable(TRUE)
+      ->setLabel(t('Creator'))
+      ->setSetting('target_type', 'user')
+      ->setDefaultValueCallback(self::class . '::getDefaultEntityOwner')
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete',
+        'settings' => [
+          'match_operator' => 'CONTAINS',
+          'size' => 60,
+          'placeholder' => '',
+        ],
+        'weight' => 15,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayOptions('view', [
+        'label' => 'above',
+        'type' => 'author',
+        'weight' => 15,
+      ])
+      ->setDisplayConfigurable('view', TRUE);
 
     $fields['created'] = BaseFieldDefinition::create('created')
-    ->setLabel(t('Created'))
-    ->setDescription(t('The time that the holon record was created.'))
-    ->setRevisionable(TRUE)
-    ->setDisplayConfigurable('view', TRUE)
-    ->setDisplayConfigurable('form', FALSE);
+      ->setLabel(t('Authored on'))
+      ->setDescription(t('The time that the holon record was created.'))
+      ->setDisplayOptions('view', [
+        'label' => 'above',
+        'type' => 'timestamp',
+        'weight' => 20,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'datetime_timestamp',
+        'weight' => 20,
+      ])
+      ->setDisplayConfigurable('view', TRUE);
 
-    $fields['changed'] = BaseFieldDefinition::create('changed')
-    ->setLabel(t('Changed'))
-    ->setDescription(t('The time that the holon record was last edited.'))
-    ->setRevisionable(TRUE);
-
-    $fields['revision_id'] = BaseFieldDefinition::create('integer')
-      ->setLabel(t('Revision ID'))
-      ->setReadOnly(TRUE);
-
-    $fields['revision_created'] = BaseFieldDefinition::create('created')
-      ->setLabel(t('Revision created'))
-      ->setRevisionable(TRUE);
-
-    $fields['revision_uid'] = BaseFieldDefinition::create('entity_reference')
-      ->setLabel(t('Revision user'))
+    $fields['field_subject'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Subject'))
+      ->setDescription(t('Entity this holon record is about.'))
       ->setSetting('target_type', 'user')
-      ->setRevisionable(TRUE);
+      ->setRequired(TRUE)
+      ->setRevisionable(TRUE)
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
 
-    $fields['revision_log'] = BaseFieldDefinition::create('string_long')
-      ->setLabel(t('Revision log message'))
-      ->setRevisionable(TRUE);
+      $fields['changed'] = BaseFieldDefinition::create('changed')
+      ->setLabel(t('Changed'))
+      ->setDescription(t('The time that the holon record was last edited.'));
 
-    return $fields;
+     return $fields;
   }
 
 }
