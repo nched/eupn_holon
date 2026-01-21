@@ -1,0 +1,15 @@
+# Holon records (content)
+eupn_holon.admin.content:
+  title: 'Holon records'
+  description: 'Manage holon records'
+  route_name: entity.eupn_holon_record.collection
+  parent: system.admin_content
+  weight: 20
+
+# Holon types (structure)
+eupn_holon.admin.structure:
+  title: 'Holon types'
+  description: 'Manage holon types'
+  route_name: entity.eupn_holon_type.collection
+  parent: system.admin_structure
+  weight: 20

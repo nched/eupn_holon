@@ -1,0 +1,11 @@
+eupn_holon_type.add:
+  route_name: entity.eupn_holon_type.add_form
+  title: 'Add holon type'
+  appears_on:
+    - entity.eupn_holon_type.collection
+
+entity.eupn_holon_record.add_page:
+  route_name: entity.eupn_holon_record.add_page
+  title: 'Add holon record'
+  appears_on:
+    - entity.eupn_holon_record.collection

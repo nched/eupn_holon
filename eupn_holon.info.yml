@@ -1,0 +1,9 @@
+name: 'EuPN Holon'
+type: module
+description: 'Generic governance and process records for EuPN (onboarding, assurance, etc.)'
+core_version_requirement: ^10 || ^11
+package: EuPN
+dependencies:
+  - drupal:field
+  - drupal:field_ui
+  - drupal:user

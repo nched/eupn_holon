@@ -1,0 +1,7 @@
+entity.eupn_holon_record.collection:
+  path: '/admin/content/eupn_holon'
+  defaults:
+    _entity_list: 'eupn_holon_record'
+    _title: 'Holon records'
+  requirements:
+    _permission: 'view eupn_holon_record'

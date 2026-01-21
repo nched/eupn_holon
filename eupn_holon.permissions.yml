@@ -1,0 +1,7 @@
+administer eupn holon:
+  title: 'Administer EuPN holon system'
+  description: 'Manage holon types, fields, and configuration.'
+  restrict access: true
+
+permission_callbacks:
+  - 'Drupal\eupn_holon\HolonPermissions::holonTypePermissions'
