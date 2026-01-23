@@ -4,7 +4,7 @@ eupn_holon_type.add:
   appears_on:
     - entity.eupn_holon_type.collection
 
-entity.eupn_holon_record.add_page:
+eupn_holon_record.add_page:
   route_name: entity.eupn_holon_record.add_page
   title: 'Add holon record'
   appears_on:

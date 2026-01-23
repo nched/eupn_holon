@@ -13,3 +13,10 @@ eupn_holon.admin.structure:
   route_name: entity.eupn_holon_type.collection
   parent: system.admin_structure
   weight: 20
+
+eupn_holon_record.add_page:
+  title: 'Add holon record'
+  description: 'Create a new holon record'
+  route_name: entity.eupn_holon_record.add_page
+  parent: eupn_holon.admin.content
+  weight: 10
